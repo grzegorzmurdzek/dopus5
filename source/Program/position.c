@@ -462,13 +462,6 @@ position_rec *GetListerPosition(char *path,
 	return 0;
 }
 
-// The window as it is now has been dealt with; a further change is measured from here
-static void position_note_layout(Lister *lister)
-{
-	if (lister_valid_window(lister))
-		lister->autosave_dims = lister->autosave_expect = *((struct IBox *)&lister->window->LeftEdge);
-}
-
 // Update position list for a lister
 position_rec *PositionUpdate(Lister *lister, short flags)
 {
@@ -482,7 +475,7 @@ position_rec *PositionUpdate(Lister *lister, short flags)
 
 	// A Snapshot stores what is on screen; auto snapshot has nothing to add to it
 	if (lister && flags & POSUPF_SAVE && !(flags & POSUPF_FORMAT))
-		position_note_layout(lister);
+		PositionAutoRebase(lister);
 
 	// Just update position, in workbench icon mode?
 	if (flags == 0 && environment->env->display_options & DISPOPTF_ICON_POS && lister && lister->backdrop)
@@ -985,20 +978,19 @@ void PositionAutoLeave(Lister *lister)
 	position_note_home(lister);
 	PositionAutoSave(lister);
 
-	// Whatever the user did belonged to the directory being left
-	PositionAutoDiscard(lister);
+	// The next directory starts from the window as it is
+	PositionAutoRebase(lister);
 }
 
-// Forget what the user did to the window; it was not meant for what is shown next
-void PositionAutoDiscard(Lister *lister)
+// The window as it is now has been dealt with, or is not meant for what is shown
+// next; a further change is measured from here
+void PositionAutoRebase(Lister *lister)
 {
-	struct IBox box;
+	if (!lister->window)
+		return;
 
-	if (lister->window && !position_untouched(lister))
-	{
-		position_real_box(lister, &box);
-		lister->autosave_dims = lister->autosave_expect = box;
-	}
+	position_real_box(lister, &lister->autosave_dims);
+	lister->autosave_expect = lister->autosave_dims;
 }
 
 // Snapshot an icon mode lister by itself, if the option is on and the user moved or resized it
@@ -1043,7 +1035,7 @@ void PositionAutoSave(Lister *lister)
 			PositionUpdate(lister, 0);
 	}
 
-	position_note_layout(lister);
+	PositionAutoRebase(lister);
 
 	proc->pr_WindowPtr = window_ptr;
 }
@@ -1058,7 +1050,7 @@ void PositionRemove(Lister *lister, BOOL save)
 	if (save)
 	{
 		// Unsnapshot; auto snapshot must not store the window again as it is now
-		position_note_layout(lister);
+		PositionAutoRebase(lister);
 
 		// Custom handler?
 		if (lister->cur_buffer->buf_CustomHandler[0])

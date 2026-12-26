@@ -246,6 +246,9 @@ struct Window *lister_open_window(Lister *lister, struct Screen *screen)
 	// Initialise dimensions
 	InitWindowDims(lister->window, &lister->dimensions);
 
+	// The screen may have shrunk or moved the window from the size asked for
+	StoreWindowDims(lister->window, &lister->dimensions);
+
 	// Close existing font
 	if (lister->font)
 		CloseFont(lister->font);

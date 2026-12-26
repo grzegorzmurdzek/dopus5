@@ -233,7 +233,7 @@ int check_special_buffer(Lister *lister, BOOL active)
 		}
 
 		// Moving or resizing the list does not count for the directory under it
-		PositionAutoDiscard(lister);
+		PositionAutoRebase(lister);
 		return 1;
 	}
 
