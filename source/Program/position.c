@@ -925,13 +925,26 @@ static void position_resized_box(Lister *lister, short width, short height, stru
 		box->Top = screen->Height - box->Height;
 }
 
+// The box the window has, or goes back to if it is zoomed (either way of zooming)
+static void position_real_box(Lister *lister, struct IBox *box)
+{
+	if (lister->more_flags & LISTERF_TITLEBARRED)
+		position_resized_box(lister, lister->restore_dims.Width, lister->restore_dims.Height, box);
+	else if (lister->window->Flags & WFLG_ZOOMED)
+		*box = lister->dimensions.wd_Normal;
+	else
+		*box = *((struct IBox *)&lister->window->LeftEdge);
+}
+
 // Is the window still where the program put it?
 static BOOL position_untouched(Lister *lister)
 {
-	struct IBox *dims = (struct IBox *)&lister->window->LeftEdge;
+	struct IBox dims;
 
-	return !memcmp(dims, &lister->autosave_dims, sizeof(struct IBox)) ||
-		   !memcmp(dims, &lister->autosave_expect, sizeof(struct IBox));
+	position_real_box(lister, &dims);
+
+	return !memcmp(&dims, &lister->autosave_dims, sizeof(struct IBox)) ||
+		   !memcmp(&dims, &lister->autosave_expect, sizeof(struct IBox));
 }
 
 // Start afresh: the lister at this size is not the user's doing
@@ -979,8 +992,13 @@ void PositionAutoLeave(Lister *lister)
 // Forget what the user did to the window; it was not meant for what is shown next
 void PositionAutoDiscard(Lister *lister)
 {
-	if (lister_valid_window(lister) && !(lister->window->Flags & WFLG_ZOOMED) && !position_untouched(lister))
-		PositionAutoReset(lister, lister->window->Width, lister->window->Height);
+	struct IBox box;
+
+	if (lister->window && !position_untouched(lister))
+	{
+		position_real_box(lister, &box);
+		lister->autosave_dims = lister->autosave_expect = box;
+	}
 }
 
 // Snapshot an icon mode lister by itself, if the option is on and the user moved or resized it
