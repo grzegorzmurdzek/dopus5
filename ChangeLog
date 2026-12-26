@@ -11,6 +11,26 @@ Program and configopus.module change; version bump deferred.
   file is created for an icon that has none.
 - DOpus5.guide 58.35 describes the option.
 
+[dopus5 next] Correct numbers in formatted text on 64-bit AROS
+Program, library and module change on 64-bit AROS only (x86_64 and
+aarch64); version bump deferred.
+
+- Copying from an FTP site no longer crashes Opus (#269). ARexx scripts
+  that query a lister entry were affected in the same way.
+- Times in listers show the right minutes and seconds. The minutes were
+  always 00 and the seconds showed the minutes.
+- Other texts with more than one value, such as positions, dates and the
+  recognition of Opus's own file types, are built correctly.
+
+[dopus5 next] Polish translation: ISO-8859-2 catalogs and missing texts
+Catalog and installer change; no program, library or module changes.
+
+- The Polish catalogs are also built in ISO-8859-2, and the installer asks
+  whether to install those or the AmigaPL ones.
+- Translated the texts the Polish catalogs lacked, including the themes,
+  fixicons and XADopus modules.
+- Corrected mistakes and clipped labels in the existing Polish texts.
+
 [dopus5 next] Correct translated labels in Lister Format
 Catalog change; no program, library, module or command version changes.
 
