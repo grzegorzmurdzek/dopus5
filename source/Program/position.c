@@ -884,8 +884,8 @@ static BOOL position_is_saved(Lister *lister, struct IBox *dims)
 
 		while ((entry = FindNameI(search, lister->cur_buffer->buf_ExpandedPath)))
 		{
-			// Is this a position record?
-			if (entry->ln_Type == PTYPE_POSITION)
+			// Is this a position record? Temporary ones are never written
+			if (entry->ln_Type == PTYPE_POSITION && !(((position_rec *)entry)->flags & POSITIONF_TEMP))
 				break;
 			search = (struct List *)entry;
 		}
@@ -954,6 +954,12 @@ void PositionAutoLeave(Lister *lister)
 	PositionAutoSave(lister);
 
 	// Whatever the user did belonged to the directory being left
+	PositionAutoDiscard(lister);
+}
+
+// Forget what the user did to the window; it was not meant for what is shown next
+void PositionAutoDiscard(Lister *lister)
+{
 	if (lister_valid_window(lister) && !(lister->window->Flags & WFLG_ZOOMED) && !position_untouched(lister))
 		PositionAutoReset(lister, lister->window->Width, lister->window->Height);
 }
@@ -999,6 +1005,9 @@ void PositionAutoSave(Lister *lister)
 			!stricmp(lister->autosave_home, lister->cur_buffer->buf_ExpandedPath))
 			PositionUpdate(lister, 0);
 	}
+
+	// This layout is dealt with; a further change is measured from here
+	lister->autosave_dims = lister->autosave_expect = dims;
 
 	proc->pr_WindowPtr = window_ptr;
 }

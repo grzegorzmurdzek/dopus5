@@ -231,6 +231,9 @@ int check_special_buffer(Lister *lister, BOOL active)
 			// Fix file area
 			lister_init_filelist(lister);
 		}
+
+		// Moving or resizing the list does not count for the directory under it
+		PositionAutoDiscard(lister);
 		return 1;
 	}
 

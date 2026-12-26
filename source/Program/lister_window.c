@@ -95,6 +95,9 @@ struct Window *lister_open_window(Lister *lister, struct Screen *screen)
 
 		// Clear zoomed flag
 		lister->dimensions.wd_Flags &= ~WDF_ZOOMED;
+
+		// The window opens at the zoomed size, which is not a change to save
+		lister->autosave_dims.Width = 0;
 	}
 
 	// Get dimensions pointer
@@ -443,7 +446,7 @@ struct Window *lister_open_window(Lister *lister, struct Screen *screen)
 	// Clear old flags
 	lister->old_flags = 0;
 
-	// Remember where the window first opened (not reset by iconify, etc)
+	// Remember where the window opened, unless it is already known
 	if (!lister->autosave_dims.Width)
 		PositionAutoReset(lister, lister->window->Width, lister->window->Height);
 

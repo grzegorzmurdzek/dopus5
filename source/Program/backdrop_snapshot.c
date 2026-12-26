@@ -231,6 +231,9 @@ static void snapshot_objects(BackdropInfo *info, BOOL unsnapshot, BOOL all, Back
 
 						// Add to list
 						AddTail((struct List *)&GUI->positions, (struct Node *)left);
+
+						// Written even if dropped at 0,0, where the empty record already is
+						savepos = 1;
 					}
 				}
 
