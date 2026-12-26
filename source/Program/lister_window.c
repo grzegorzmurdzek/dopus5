@@ -514,6 +514,9 @@ void lister_close_window(Lister *lister, BOOL run_script)
 	// Close window
 	if (lister->window)
 	{
+		// Forget where the window was, unless a change is still to be saved
+		PositionAutoClose(lister);
+
 		// Cancel edit
 		lister_end_edit(lister, EDITF_CANCEL | EDITF_NOREFRESH);
 

@@ -114,6 +114,7 @@ position_rec *PositionUpdate(struct ListerWindow *, short);
 void PositionAutoSave(struct ListerWindow *);
 void PositionAutoLeave(struct ListerWindow *);
 void PositionAutoDiscard(struct ListerWindow *);
+void PositionAutoClose(struct ListerWindow *);
 void PositionAutoReset(struct ListerWindow *, short, short);
 void PositionAutoResize(struct ListerWindow *, short, short);
 void CopyPositions(struct ListLock *, struct List *, APTR);

@@ -462,6 +462,13 @@ position_rec *GetListerPosition(char *path,
 	return 0;
 }
 
+// The window as it is now has been dealt with; a further change is measured from here
+static void position_note_layout(Lister *lister)
+{
+	if (lister_valid_window(lister))
+		lister->autosave_dims = lister->autosave_expect = *((struct IBox *)&lister->window->LeftEdge);
+}
+
 // Update position list for a lister
 position_rec *PositionUpdate(Lister *lister, short flags)
 {
@@ -472,6 +479,10 @@ position_rec *PositionUpdate(Lister *lister, short flags)
 	struct DiskObject *icon = 0;
 	char icon_path[512];
 	BOOL new = 0, disk_flag = 0;
+
+	// A Snapshot stores what is on screen; auto snapshot has nothing to add to it
+	if (lister && flags & POSUPF_SAVE && !(flags & POSUPF_FORMAT))
+		position_note_layout(lister);
 
 	// Just update position, in workbench icon mode?
 	if (flags == 0 && environment->env->display_options & DISPOPTF_ICON_POS && lister && lister->backdrop)
@@ -933,6 +944,14 @@ void PositionAutoReset(Lister *lister, short width, short height)
 	lister->autosave_expect = lister->autosave_dims;
 }
 
+// A window closing with nothing left to save starts afresh when it is reopened, so that
+// what the program does to it then (fitting it on a smaller screen) is not saved
+void PositionAutoClose(Lister *lister)
+{
+	if (lister->window && position_untouched(lister))
+		lister->autosave_dims.Width = 0;
+}
+
 // The program is about to resize a lister; an untouched window stays untouched
 void PositionAutoResize(Lister *lister, short width, short height)
 {
@@ -1006,8 +1025,7 @@ void PositionAutoSave(Lister *lister)
 			PositionUpdate(lister, 0);
 	}
 
-	// This layout is dealt with; a further change is measured from here
-	lister->autosave_dims = lister->autosave_expect = dims;
+	position_note_layout(lister);
 
 	proc->pr_WindowPtr = window_ptr;
 }
@@ -1021,6 +1039,9 @@ void PositionRemove(Lister *lister, BOOL save)
 	// Save?
 	if (save)
 	{
+		// Unsnapshot; auto snapshot must not store the window again as it is now
+		position_note_layout(lister);
+
 		// Custom handler?
 		if (lister->cur_buffer->buf_CustomHandler[0])
 		{
